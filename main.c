@@ -12,7 +12,7 @@ void printMenu() {
 		"\n\t2 - Registrar Incidente\n\t3 - Consultar Equipamento e Incidente "
 		"\n\t4 - Listar todos os incidentes"
 		"\n\t5 - Excluir um incidente\n\t6 "
-		"- Excluir um equipameno\n\t7 - Finalizar"
+		"- Excluir um equipamento\n\t7 - Encerrar Programa"
 		"\n===================================================================="
 		"=="
 		"\nEscolha: ");
@@ -85,8 +85,14 @@ void cadastrarIncidente(NoEquipamento *vet[TAMANHO], Arv *arv) {
 						   incidente.gravidade);
 
 		if (resultado == 1) {
-			inserirReferenciaIncidente(eq, incidente.id);
-			printf("Incidente registrado.\n");
+			int inseriu_na_tabela =
+				inserirReferenciaIncidente(eq, incidente.id);
+			if (!inseriu_na_tabela) {
+				remover(arv, incidente.id);
+				printf("Incidente já registrado para este equipamento");
+			} else {
+				printf("Incidente registrado.\n");
+			}
 		} else if (resultado == 0) {
 			printf("Já existe um incidente com esse ID.\n");
 		} else {
@@ -99,7 +105,6 @@ void cadastrarIncidente(NoEquipamento *vet[TAMANHO], Arv *arv) {
 
 void excluirIncidente(Arv *arv, NoEquipamento *vet[TAMANHO]) {
 	int idIncidente = 0;
-	int codigoEquipamento;
 	int achou;
 	NoArv *no;
 	NoEquipamento *eq;
@@ -116,23 +121,25 @@ void excluirIncidente(Arv *arv, NoEquipamento *vet[TAMANHO]) {
 		no = busca(arv, idIncidente);
 
 		if (no == NULL) {
-			codigoEquipamento = 0;
-		} else {
-			codigoEquipamento = no->codigo_equipamento;
-		}
-
-		achou = remover(arv, idIncidente);
-
-		if (achou) {
-			if (codigoEquipamento != 0) {
-				eq = buscarEquipamento(vet, codigoEquipamento);
-				removerReferenciaIncidente(eq, idIncidente);
-			}
-			printf("Incidente removido.\n");
+			printf("Incidente não encontrado.\n");
 			break;
 		}
 
-		printf("Incidente não encontrado.\n");
+		eq = buscarEquipamento(vet, no->codigo_equipamento);
+		if (eq == NULL || !removerReferenciaIncidente(eq, idIncidente)) {
+			printf("Não foi possível remover: referência do incidente "
+				   "não encontrada.\n");
+			break;
+		}
+
+		achou = remover(arv, idIncidente);
+		if (achou) {
+			printf("Incidente removido.\n");
+		} else {
+			inserirReferenciaIncidente(eq, idIncidente);
+			printf("Não foi possível remover o incidente da árvore.\n");
+		}
+		break;
 
 	} while (idIncidente < 10 || idIncidente > 99);
 }
@@ -166,8 +173,13 @@ int excluirEquipamento(NoEquipamento *vet[TAMANHO], Arv *arv) {
 	int codigoEquipmanneto = 0;
 	int resultado;
 
-	printf("Digite o código do equipamento: ");
-	scanf(" %d", &codigoEquipmanneto);
+	do {
+		printf("Digite o código do equipamento: ");
+		scanf(" %d", &codigoEquipmanneto);
+		if (codigoEquipmanneto < 1000 || codigoEquipmanneto > 9999) {
+			printf("O código deve ser um número de 4 dígitos.\n");
+		}
+	} while (codigoEquipmanneto < 1000 || codigoEquipmanneto > 9999);
 
 	resultado = excluirEq(vet, codigoEquipmanneto, arv);
 	return resultado;

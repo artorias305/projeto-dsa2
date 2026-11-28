@@ -97,14 +97,33 @@ void imprimirEquipamento(Equipamento eq) {
 }
 
 int excluirEq(NoEquipamento *vet[TAMANHO], int id, Arv *arv) {
-	int indice = funcaoHashId(id);
-	NoEquipamento *atual = vet[indice];
+	int indice;
+	NoEquipamento *atual;
 	NoEquipamento *ant = NULL;
 	NoReferenciaIncidente *ref;
+
+	if (id < 1000 || id > 9999) {
+		printf("Código de equipamento inválido.\n");
+		return 0;
+	}
+
+	indice = funcaoHashId(id);
+	atual = vet[indice];
 
 	while (atual != NULL) {
 		if (atual->equipamento->id == id) {
 			ref = atual->incidentes;
+			while (ref != NULL) {
+				NoArv *incidente = busca(arv, ref->id);
+				if (incidente == NULL || incidente->codigo_equipamento != id) {
+					printf("Não foi possível excluir.\n");
+					return 0;
+				}
+				ref = ref->prox;
+			}
+
+			ref = atual->incidentes;
+
 			while (ref != NULL) {
 				remover(arv, ref->id);
 				ref = ref->prox;
