@@ -21,9 +21,17 @@ void printMenu() {
 int cadastrarEquipamento(NoEquipamento *vet[TAMANHO]) {
 	Equipamento equipamento;
 	int resultado;
+	int id = 0;
 
-	printf("Digite o ID do equipamento: ");
-	scanf("%d", &equipamento.id);
+	do {
+		printf("Digite o ID do equipamento: ");
+		scanf("%d", &id);
+		if (id < 1000 || id > 9999) {
+			printf("O id deve ser um número inteiro de 4 dígitos.\n");
+		}
+	} while (id < 1000 || id > 9999);
+
+	equipamento.id = id;
 
 	printf("Digite o nome do equipamento: ");
 	scanf("%10s", equipamento.nome);
@@ -37,25 +45,41 @@ void cadastrarIncidente(NoEquipamento *vet[TAMANHO], Arv *arv) {
 	NoArv incidente;
 	NoEquipamento *eq;
 	int resultado;
+	int idIncidente = 0;
+	int codigoEquipamento = 0;
+	int gravidade = 0;
 
 	do {
 		printf("Digite o ID do incidente: ");
-		scanf("%d", &incidente.id);
-	} while (incidente.id < 10 || incidente.id > 99);
+		scanf("%d", &idIncidente);
+		if (idIncidente < 10 || idIncidente > 99) {
+			printf("O ID do incidente deve ser um número de 2 dígitos.\n");
+		}
+	} while (idIncidente < 10 || idIncidente > 99);
+	incidente.id = idIncidente;
 
 	do {
 		printf("Digite o código do equipamento: ");
-		scanf(" %d", &incidente.codigo_equipamento);
-	} while (incidente.codigo_equipamento < 1000 ||
-			 incidente.codigo_equipamento > 9999);
+		scanf(" %d", &codigoEquipamento);
+		if (codigoEquipamento < 1000 || codigoEquipamento > 9999) {
+			printf("O código deve ser um número de 4 dígitos.\n");
+		}
+	} while (codigoEquipamento < 1000 || codigoEquipamento > 9999);
+
+	incidente.codigo_equipamento = codigoEquipamento;
 
 	eq = buscarEquipamento(vet, incidente.codigo_equipamento);
 
 	if (eq != NULL) {
 		do {
 			printf("Digite o nível de gravidade: ");
-			scanf(" %d", &incidente.gravidade);
-		} while (incidente.gravidade > 3 || incidente.gravidade < 1);
+			scanf(" %d", &gravidade);
+			if (gravidade > 3 || gravidade < 1) {
+				printf("A gravidade deve ser um valor de 1 a 3.\n");
+			}
+		} while (gravidade > 3 || gravidade < 1);
+
+		incidente.gravidade = gravidade;
 
 		resultado = insere(arv, incidente.id, incidente.codigo_equipamento,
 						   incidente.gravidade);
@@ -83,6 +107,11 @@ void excluirIncidente(Arv *arv, NoEquipamento *vet[TAMANHO]) {
 	do {
 		printf("Digite o ID do incidente: ");
 		scanf("%d", &idIncidente);
+
+		if (idIncidente < 10 || idIncidente > 99) {
+			printf("O ID do incidente deve ser um número de 2 dígitos.\n");
+			continue;
+		}
 
 		no = busca(arv, idIncidente);
 
@@ -115,6 +144,10 @@ void consultarEqEIncidentes(NoEquipamento *vet[TAMANHO], Arv *arv) {
 	do {
 		printf("Insira o código do equipamento: ");
 		scanf("%d", &codigo_equipamento);
+		if (codigo_equipamento < 1000 || codigo_equipamento > 9999) {
+			printf("O código do equipamento deve ser um número inteiro de 4 "
+				   "dígitos.\n");
+		}
 	} while (codigo_equipamento < 1000 || codigo_equipamento > 9999);
 
 	eq = buscarEquipamento(vet, codigo_equipamento);
