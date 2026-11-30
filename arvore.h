@@ -171,16 +171,22 @@ NoArv *remover_aux(NoArv *pai, int id, int *achou) {
 							pai = pai->esq;
 							free(aux);
 						} else {
-							NoArv *aux;
-							aux = pai->esq;
+							NoArv *paiAnt = pai;
+							NoArv *aux = pai->esq;
 							while (aux->dir != NULL) {
+								paiAnt = aux;
 								aux = aux->dir;
 							}
 							pai->id = aux->id;
 							pai->codigo_equipamento = aux->codigo_equipamento;
 							pai->gravidade = aux->gravidade;
-							aux->id = id;
-							pai->esq = remover_aux(pai->esq, id, achou);
+
+							if (paiAnt == pai) {
+								paiAnt->esq = aux->esq;
+							} else {
+								paiAnt->dir = aux->esq;
+							}
+							free(aux);
 						}
 					}
 				}
@@ -200,9 +206,7 @@ void imprime_No(NoArv *no) {
 void imprime_InOrder(NoArv *pai, int idEquipamento) {
 	if (pai != NULL) {
 		imprime_InOrder(pai->esq, idEquipamento);
-		if (pai->codigo_equipamento == idEquipamento && idEquipamento) {
-			imprime_No(pai);
-		} else {
+		if (idEquipamento == 0 || pai->codigo_equipamento == idEquipamento) {
 			imprime_No(pai);
 		}
 		imprime_InOrder(pai->dir, idEquipamento);

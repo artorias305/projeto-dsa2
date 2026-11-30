@@ -89,7 +89,7 @@ void cadastrarIncidente(NoEquipamento *vet[TAMANHO], Arv *arv) {
 				inserirReferenciaIncidente(eq, incidente.id);
 			if (!inseriu_na_tabela) {
 				remover(arv, incidente.id);
-				printf("Incidente já registrado para este equipamento");
+				printf("Incidente já registrado para este equipamento\n");
 			} else {
 				printf("Incidente registrado.\n");
 			}
@@ -170,18 +170,18 @@ void consultarEqEIncidentes(NoEquipamento *vet[TAMANHO], Arv *arv) {
 }
 
 int excluirEquipamento(NoEquipamento *vet[TAMANHO], Arv *arv) {
-	int codigoEquipmanneto = 0;
+	int codigoEquipamento = 0;
 	int resultado;
 
 	do {
 		printf("Digite o código do equipamento: ");
-		scanf(" %d", &codigoEquipmanneto);
-		if (codigoEquipmanneto < 1000 || codigoEquipmanneto > 9999) {
+		scanf(" %d", &codigoEquipamento);
+		if (codigoEquipamento < 1000 || codigoEquipamento > 9999) {
 			printf("O código deve ser um número de 4 dígitos.\n");
 		}
-	} while (codigoEquipmanneto < 1000 || codigoEquipmanneto > 9999);
+	} while (codigoEquipamento < 1000 || codigoEquipamento > 9999);
 
-	resultado = excluirEq(vet, codigoEquipmanneto, arv);
+	resultado = excluirEq(vet, codigoEquipamento, arv);
 	return resultado;
 }
 
